@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Review</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Arial, sans-serif; }
+    body {
+      margin: 0;
+      background: #f1f5f9;
+      color: #0f172a;
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px;
+    }
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e2e8f0;
+      padding: 22px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 14px;
+    }
+    .badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #2563eb;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .biz-name { font-size: 18px; font-weight: 700; margin: 0; }
+    .sub-text { font-size: 13px; color: #64748b; margin: 2px 0 0; }
+    .section-title { font-size: 14px; font-weight: 600; margin: 18px 0 8px; }
+    .stars { display: flex; gap: 8px; }
+    .star-btn {
+      font-size: 28px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #cbd5e1;
+      padding: 0;
+      line-height: 1;
+    }
+    .star-btn.active { color: #f59e0b; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .chip.selected {
+      background: #eff6ff;
+      border-color: #2563eb;
+      color: #1d4ed8;
+      font-weight: 600;
+    }
+    textarea {
+      width: 100%;
+      min-height: 110px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+      resize: vertical;
+      margin-top: 8px;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    button.primary {
+      flex: 1;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #e2e8f0;
+      color: #0f172a;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .status {
+      font-size: 13px;
+      color: #16a34a;
+      margin-top: 10px;
+      min-height: 18px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="badge" id="bizBadge">B</div>
+      <div>
+        <h1 class="biz-name" id="bizName">Your Business</h1>
+        <p class="sub-text">Tap highlights to generate a quick review</p>
+      </div>
+    </div>
+
+    <div class="section-title">Rate your experience</div>
+    <div class="stars" id="starsBox">
+      <button type="button" class="star-btn active" data-val="1">★</button>
+      <button type="button" class="star-btn active" data-val="2">★</button>
+      <button type="button" class="star-btn active" data-val="3">★</button>
+      <button type="button" class="star-btn active" data-val="4">★</button>
+      <button type="button" class="star-btn active" data-val="5">★</button>
+    </div>
+
+    <div class="section-title">What stood out?</div>
+    <div class="chips" id="chipsBox">
+      <button type="button" class="chip selected" data-tag="Great service">Great service</button>
+      <button type="button" class="chip" data-tag="Friendly staff">Friendly staff</button>
+      <button type="button" class="chip" data-tag="Good value">Good value</button>
+      <button type="button" class="chip" data-tag="Quick response">Quick response</button>
+      <button type="button" class="chip" data-tag="Clean & welcoming">Clean & welcoming</button>
+    </div>
+
+    <div class="section-title">Generated Review</div>
+    <textarea id="reviewText" placeholder="Your review will appear here..."></textarea>
+
+    <div class="actions">
+      <button type="button" class="secondary" id="regenBtn">New Draft</button>
+      <button type="button" class="primary" id="copyAndGoBtn">Copy & Open Google Review</button>
+    </div>
+    <div class="status" id="statusMsg"></div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      businessName: "Your Business Name",
+      googleReviewUrl: "https://g.page/r/YOUR_GOOGLE_REVIEW_LINK/review"
+    };
+
+    let rating = 5;
+    const selectedTags = new Set(["Great service"]);
+
+    const templates = [
+      (biz, tags, stars) => `Had a ${stars}-star experience with ${biz}. ${tags} really stood out—would definitely recommend to others!`,
+      (biz, tags) => `Really happy with ${biz}. Highlight for me was ${tags}. Smooth process and helpful team from start to finish.`,
+      (biz, tags) => `Visited ${biz} recently and loved the ${tags}. Reliable quality and great attention to detail.`
+    ];
+    let draftIndex = 0;
+
+    function formatTags(list) {
+      if (list.length === 0) return "the overall experience";
+      if (list.length === 1) return list[0].toLowerCase();
+      const last = list[list.length - 1].toLowerCase();
+      return list.slice(0, -1).map(x => x.toLowerCase()).join(", ") + " and " + last;
+    }
+
+    function generateDraft() {
+      const tagsText = formatTags(Array.from(selectedTags));
+      const fn = templates[draftIndex % templates.length];
+      document.getElementById("reviewText").value = fn(CONFIG.businessName, tagsText, rating);
+    }
+
+    document.getElementById("bizName").textContent = CONFIG.businessName;
+    document.getElementById("bizBadge").textContent = CONFIG.businessName.trim().charAt(0).toUpperCase() || "B";
+
+    document.querySelectorAll(".star-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        rating = Number(btn.dataset.val);
+        document.querySelectorAll(".star-btn").forEach(b => {
+          b.classList.toggle("active", Number(b.dataset.val) <= rating);
+        });
+        generateDraft();
+      });
+    });
+
+    document.querySelectorAll(".chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        const tag = chip.dataset.tag;
+        if (selectedTags.has(tag)) {
+          selectedTags.delete(tag);
+          chip.classList.remove("selected");
+        } else {
+          selectedTags.add(tag);
+          chip.classList.add("selected");
+        }
+        generateDraft();
+      });
+    });
+
+    document.getElementById("regenBtn").addEventListener("click", () => {
+      draftIndex++;
+      generateDraft();
+      document.getElementById("statusMsg").textContent = "Generated a fresh draft.";
+    });
+
+    document.getElementById("copyAndGoBtn").addEventListener("click", async () => {
+      const text = document.getElementById("reviewText").value.trim();
+      const statusEl = document.getElementById("statusMsg");
+      try {
+        await navigator.clipboard.writeText(text);
+        statusEl.textContent = "Copied! Opening Google Review...";
+      } catch (e) {
+        statusEl.textContent = "Select & copy the text above, then paste on Google.";
+      }
+      setTimeout(() => {
+        window.open(CONFIG.googleReviewUrl, "_blank", "noopener,noreferrer");
+      }, 500);
+    });
+
+    generateDraft();
+  </script>
+</body>
+</html>
